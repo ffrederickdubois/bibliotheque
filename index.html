@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La bibliothèque de Sophia (et ses amies)</title>
+<meta name="theme-color" content="#fbf6ee">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ==========================================================================
+  //  CONFIGURATION : colle ici les deux valeurs de ton projet Supabase
+  //  (Supabase > Project Settings > API Keys / Data API)
+  // ==========================================================================
+  const CONFIG = {
+    SUPABASE_URL: 'https://xjkjmxztvdllivnssdxh.supabase.co',
+    SUPABASE_CLE_PUBLIQUE: 'sb_publishable_1MBuBW9uFa747qn7Lvbkjw_28mS_Y',
+    DELAI_RAPPEL_JOURS: 60
+  };
+</script>
+<style>
+:root{
+  --papier:#fbf6ee; --papier-2:#f4ecdf; --carte:#fffdf9; --encre:#2f2622; --encre-2:#6d5f56;
+  --ligne:#e7dccb; --brique:#a4452f; --brique-f:#83331f; --vert:#2c7a57; --vert-p:#e2f1e8;
+  --ambre:#b8700f; --ambre-p:#fbeed6; --rouge:#b3261e; --rouge-p:#fbe4e1;
+  --ombre:0 1px 2px rgba(60,40,20,.06),0 6px 18px -8px rgba(60,40,20,.18);
+  --rayon:14px; --titres:'Fraunces',Georgia,serif; --texte:'Nunito Sans',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.5 var(--texte);min-height:100vh;
+  background-image:radial-gradient(circle at 15% 0%,#fff7e8 0,transparent 45%),radial-gradient(circle at 100% 30%,#f7ede0 0,transparent 40%)}
+h1,h2,h3{font-family:var(--titres);font-weight:700;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brique)}
+.cache{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- En-tête ---------- */
+header.haut{position:sticky;top:0;z-index:20;background:rgba(251,246,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ligne)}
+.haut-int{max-width:1180px;margin:0 auto;padding:14px 20px 0;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;text-decoration:none;color:var(--encre)}
+.logo h1{font-size:clamp(20px,3.2vw,28px)}
+.logo em{font-family:var(--titres);font-style:italic;font-weight:400;color:var(--brique);font-size:clamp(15px,2.2vw,19px)}
+.moi{margin-left:auto;position:relative}
+.moi summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 6px;border-radius:999px;border:1px solid var(--ligne);background:var(--carte)}
+.moi summary::-webkit-details-marker{display:none}
+.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--brique);color:#fff;font-weight:700;font-size:14px}
+.moi .menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--carte);border:1px solid var(--ligne);border-radius:12px;box-shadow:var(--ombre);padding:6px;min-width:200px}
+.moi .menu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:none;border-radius:8px;cursor:pointer}
+.moi .menu button:hover{background:var(--papier-2)}
+nav.onglets{max-width:1180px;margin:0 auto;padding:10px 14px 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.onglets::-webkit-scrollbar{display:none}
+nav.onglets a{white-space:nowrap;text-decoration:none;color:var(--encre-2);font-weight:600;padding:10px 14px;border-bottom:3px solid transparent;display:flex;align-items:center;gap:7px}
+nav.onglets a:hover{color:var(--encre)}
+nav.onglets a.actif{color:var(--brique);border-bottom-color:var(--brique)}
+nav.onglets .court{display:none}
+.compteur{background:var(--brique);color:#fff;border-radius:999px;font-size:12px;padding:1px 7px;font-weight:700}
+
+main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.intro h2{font-size:clamp(24px,3.5vw,32px)}
+.intro p{margin:4px 0 0;color:var(--encre-2)}
+
+/* ---------- Boutons, champs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--ligne);background:var(--carte);padding:9px 15px;border-radius:10px;cursor:pointer;font-weight:600;text-decoration:none;color:var(--encre);transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{border-color:#d6c6b0;background:#fff}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.principal{background:var(--brique);border-color:var(--brique);color:#fff}
+.btn.principal:hover{background:var(--brique-f)}
+.btn.vert{background:var(--vert);border-color:var(--vert);color:#fff}
+.btn.danger{color:var(--rouge);border-color:#efc9c4}
+.btn.petit{padding:6px 11px;font-size:14px;border-radius:8px}
+.btn.lien{border:0;background:none;padding:4px 6px;color:var(--brique);text-decoration:underline}
+input[type=text],input[type=email],input[type=search],input[type=number],input[type=url],select,textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--ligne);border-radius:10px;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--brique);box-shadow:0 0 0 3px rgba(164,69,47,.15)}
+label{display:block;font-weight:600;font-size:14px;color:var(--encre-2)}
+label > input,label > select,label > textarea{margin-top:5px;font-weight:400;color:var(--encre)}
+
+/* ---------- Barre de recherche ---------- */
+.outils{background:var(--carte);border:1px solid var(--ligne);border-radius:var(--rayon);padding:14px;display:grid;gap:12px;margin-bottom:18px;box-shadow:var(--ombre)}
+.recherche{position:relative}
+.recherche input{padding-left:40px;font-size:17px}
+.recherche::before{content:"🔎";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.7}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.puce{border:1px solid var(--ligne);background:#fff;border-radius:999px;padding:6px 13px;cursor:pointer;font-weight:600;font-size:14px;color:var(--encre-2)}
+.puce.on{background:var(--encre);color:#fff;border-color:var(--encre)}
+.filtres select{width:auto;padding:7px 10px;font-size:14px;border-radius:999px}
+.sep{width:1px;height:22px;background:var(--ligne);margin:0 4px}
+.resume{color:var(--encre-2);font-size:14px;margin:-4px 0 14px}
+
+/* ---------- Cartes de livres ---------- */
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:22px 18px}
+.carte{cursor:pointer;outline:none;border-radius:12px;transition:transform .15s}
+.carte:hover{transform:translateY(-3px)}
+.carte:focus-visible .couv{box-shadow:0 0 0 3px var(--brique)}
+.couv{position:relative;aspect-ratio:2/3;border-radius:8px 12px 12px 8px;overflow:hidden;background:var(--papier-2);box-shadow:var(--ombre),inset 4px 0 0 rgba(0,0,0,.08)}
+.couv img,.mini-couv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.couv-vide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:14px;text-align:center;
+  background:linear-gradient(160deg,hsl(var(--t) 45% 42%),hsl(calc(var(--t) + 25) 50% 30%));color:#fff8ef}
+.couv-vide span{font-family:var(--titres);font-weight:700;font-size:16px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.couv-vide small{margin-top:8px;opacity:.85;font-size:12px}
+.couv-vide::after{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:rgba(0,0,0,.15)}
+.pastille{position:absolute;left:8px;bottom:8px;right:8px;width:fit-content;max-width:calc(100% - 16px);font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.pastille.dispo{background:var(--vert-p);color:var(--vert)}
+.pastille.pretee{background:var(--ambre-p);color:#8a520a}
+.pastille.retard{background:var(--rouge-p);color:var(--rouge)}
+.infos{padding:10px 2px 0}
+.infos h3{font-size:16px;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.infos p{margin:2px 0 0;font-size:13.5px;color:var(--encre-2)}
+.infos .serie{color:var(--brique);font-weight:600}
+.infos .proprio button{border:0;background:none;padding:0;color:var(--encre-2);text-decoration:underline dotted;cursor:pointer;font-size:13.5px}
+.vide{text-align:center;padding:50px 20px;color:var(--encre-2);background:var(--carte);border:1px dashed var(--ligne);border-radius:var(--rayon)}
+.vide b{display:block;font-family:var(--titres);font-size:20px;color:var(--encre);margin-bottom:4px}
+
+/* ---------- Panneaux / listes ---------- */
+.panneau{background:var(--carte);border:1px solid var(--ligne);border-radius:var(--rayon);padding:20px;box-shadow:var(--ombre);margin-bottom:22px}
+.panneau > h3{font-size:20px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.ligne-item{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--ligne)}
+.ligne-item:first-of-type{border-top:0}
+.mini-couv{width:46px;flex:none;aspect-ratio:2/3;position:relative;border-radius:4px 6px 6px 4px;overflow:hidden;background:var(--papier-2);cursor:pointer}
+.mini-couv .couv-vide{padding:3px}.mini-couv .couv-vide span{font-size:8px}.mini-couv .couv-vide small{display:none}
+.ligne-item .txt{flex:1;min-width:0}
+.ligne-item .txt b{font-family:var(--titres)}
+.ligne-item .txt p{margin:2px 0 0;color:var(--encre-2);font-size:14px}
+.ligne-item .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.citation{background:var(--papier-2);border-radius:8px;padding:6px 10px;font-style:italic;margin-top:6px;font-size:14px}
+.alerte{color:var(--rouge);font-weight:700}
+
+/* ---------- Formulaire d'ajout ---------- */
+.form-livre{display:grid;gap:14px}
+.rang{display:grid;grid-template-columns:1fr 110px;gap:12px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.styles{border:0;padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap}
+.styles legend{font-weight:600;font-size:14px;color:var(--encre-2);margin-bottom:6px;padding:0}
+.styles label{position:relative}
+.styles input{position:absolute;opacity:0}
+.styles span{display:inline-block;padding:9px 16px;border:1px solid var(--ligne);border-radius:10px;background:#fff;cursor:pointer;font-size:15px;color:var(--encre)}
+.styles input:checked + span{background:var(--encre);color:#fff;border-color:var(--encre)}
+.styles input:focus-visible + span{box-shadow:0 0 0 3px rgba(164,69,47,.25)}
+.zone-couv{border:1px dashed #d9c9b3;border-radius:12px;padding:14px;background:#fffcf7}
+.zone-couv .entete{display:flex;gap:14px;align-items:flex-start}
+.zone-couv .apercu{width:86px;flex:none}
+.zone-couv .apercu .couv{border-radius:5px 8px 8px 5px}
+.zone-couv .choix{flex:1;display:flex;flex-direction:column;gap:8px}
+.zone-couv .choix p{margin:0;font-size:14px;color:var(--encre-2)}
+.zone-couv .choix .btns{display:flex;gap:6px;flex-wrap:wrap}
+.candidats{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:12px}
+.candidats button{padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;cursor:pointer;aspect-ratio:2/3;background:var(--papier-2)}
+.candidats button img{width:100%;height:100%;object-fit:cover;display:block}
+.candidats button.choisi{border-color:var(--brique);box-shadow:0 0 0 2px rgba(164,69,47,.3)}
+.charge{display:inline-block;width:16px;height:16px;border:2px solid var(--ligne);border-top-color:var(--brique);border-radius:50%;animation:tourne .7s linear infinite;vertical-align:-3px}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.disposition{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:26px;align-items:start}
+.disposition > .panneau:first-child{position:sticky;top:120px}
+
+/* ---------- Fenêtre de détail ---------- */
+dialog{border:0;padding:0;border-radius:18px;max-width:min(720px,calc(100vw - 24px));width:100%;max-height:calc(100vh - 40px);background:var(--carte);color:var(--encre);box-shadow:0 30px 80px -20px rgba(40,20,10,.5)}
+dialog::backdrop{background:rgba(47,38,34,.45);backdrop-filter:blur(2px)}
+.dlg{padding:24px;position:relative}
+.fermer{position:absolute;right:14px;top:12px;border:0;background:var(--papier-2);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:20px;line-height:1}
+.detail{display:grid;grid-template-columns:170px 1fr;gap:24px}
+.detail h2{font-size:26px;padding-right:40px}
+.detail .meta{color:var(--encre-2);margin:6px 0 0}
+.etat{margin:16px 0;padding:12px 14px;border-radius:12px;font-weight:600}
+.etat.dispo{background:var(--vert-p);color:var(--vert)}
+.etat.pretee{background:var(--ambre-p);color:#7c4a08}
+.etat.retard{background:var(--rouge-p);color:var(--rouge)}
+.bloc{margin-top:16px;padding-top:16px;border-top:1px solid var(--ligne)}
+.bloc h4{margin:0 0 8px;font-size:15px}
+.histo{list-style:none;margin:0;padding:0;font-size:14px;color:var(--encre-2)}
+.histo li{padding:4px 0}
+.rangee{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rangee select{width:auto;flex:1;min-width:150px}
+
+/* ---------- Écrans de connexion ---------- */
+.accueil{min-height:100vh;display:grid;place-items:center;padding:24px}
+.boite{background:var(--carte);border:1px solid var(--ligne);border-radius:22px;box-shadow:var(--ombre);padding:36px 30px;max-width:440px;width:100%;text-align:center}
+.boite .gros{font-size:54px;line-height:1}
+.boite h1{font-size:28px;margin-top:12px}
+.boite h1 em{display:block;font-weight:400;color:var(--brique);font-size:20px;margin-top:2px}
+.boite p{color:var(--encre-2)}
+.boite form{display:grid;gap:12px;margin-top:18px;text-align:left}
+.code{letter-spacing:.35em;text-align:center;font-size:24px!important;font-weight:700}
+
+/* ---------- Admin ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--carte);border:1px solid var(--ligne);border-radius:var(--rayon);padding:14px 16px}
+.stat b{display:block;font-family:var(--titres);font-size:30px}
+.stat span{color:var(--encre-2);font-size:14px}
+.tableau{width:100%;border-collapse:collapse;font-size:14.5px}
+.tableau th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--encre-2);padding:8px;border-bottom:2px solid var(--ligne)}
+.tableau td{padding:10px 8px;border-bottom:1px solid var(--ligne);vertical-align:middle}
+.statut{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.statut.actif{background:var(--vert-p);color:var(--vert)}
+.statut.en_attente{background:var(--ambre-p);color:#7c4a08}
+.statut.suspendu{background:var(--rouge-p);color:var(--rouge)}
+.defile{overflow-x:auto}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);opacity:0;pointer-events:none;background:var(--encre);color:#fff;padding:12px 20px;border-radius:12px;box-shadow:var(--ombre);z-index:100;transition:transform .25s;max-width:calc(100vw - 32px);font-weight:600}
+#toast.visible{transform:translateX(-50%) translateY(0);opacity:1}
+#toast.erreur{background:var(--rouge)}
+footer{text-align:center;color:var(--encre-2);font-size:13px;padding:0 20px 30px}
+
+@media (max-width:820px){
+  .disposition{grid-template-columns:1fr}
+  .disposition > .panneau:first-child{position:static}
+}
+@media (max-width:560px){
+  main{padding:18px 14px 70px}
+  .haut-int{padding:12px 14px 0}
+  .moi summary .nom-moi{display:none}
+  .grille{grid-template-columns:repeat(2,1fr);gap:18px 14px}
+  .detail{grid-template-columns:1fr}
+  .detail .couv{max-width:150px}
+  .deux{grid-template-columns:1fr}
+  .dlg{padding:20px 16px}
+  .ligne-item{flex-wrap:wrap}
+  .ligne-item .btns{width:100%;justify-content:flex-start}
+  .ligne-item:has(.mini-couv) .btns{padding-left:60px}
+  nav.onglets a{padding:10px 10px;font-size:15px}
+  nav.onglets .long{display:none}
+  nav.onglets .court{display:inline}
+  .tableau .col-opt{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<dialog id="fenetre"><div class="dlg" id="fenetre-contenu"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+// ============================================================================
+//  ACCÈS AUX DONNÉES (Supabase)
+// ============================================================================
+function traduireErreur(msg) {
+  const m = String(msg || '');
+  if (/rate limit|too many/i.test(m)) return 'Trop de demandes en peu de temps. Attends quelques minutes et réessaie.';
+  if (/expired|invalid.*token|token.*invalid|otp/i.test(m)) return 'Ce code est invalide ou expiré. Demande un nouveau code.';
+  if (/failed to fetch|network/i.test(m)) return 'Impossible de joindre le serveur. Vérifie ta connexion Internet.';
+  if (/row-level security/i.test(m)) return 'Tu n\'as pas la permission de faire cela.';
+  if (/invalid.*email|email.*invalid/i.test(m)) return 'Cette adresse courriel ne semble pas valide.';
+  return m;
+}
+
+function creerApiSupabase() {
+  const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_CLE_PUBLIQUE, {
+    auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const ok = ({ data, error }) => { if (error) throw new Error(traduireErreur(error.message)); return data; };
+  return {
+    async session() { return ok(await sb.auth.getSession()).session; },
+    surChangement(cb) { sb.auth.onAuthStateChange((evt, session) => setTimeout(() => cb(evt, session), 0)); },
+    async envoyerCode(email) {
+      ok(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } }));
+    },
+    async verifierCode(email, token) { return ok(await sb.auth.verifyOtp({ email, token, type: 'email' })); },
+    async deconnexion() { await sb.auth.signOut(); },
+    async monProfil(uid) { return ok(await sb.from('profils').select('id, prenom, statut, est_admin').eq('id', uid).maybeSingle()); },
+    async definirPrenom(prenom) { ok(await sb.rpc('definir_prenom', { p_prenom: prenom })); },
+    async chargerTout() {
+      const [p, l, actifs, histo] = await Promise.all([
+        sb.from('profils').select('id, prenom, statut, est_admin'),
+        sb.from('livres').select('*').limit(5000),
+        sb.from('emprunts').select('*').in('statut', ['demande', 'en_cours']),
+        sb.from('emprunts').select('*').in('statut', ['retourne', 'refusee', 'annulee']).order('demande_le', { ascending: false }).limit(800)
+      ]);
+      return { profils: ok(p), livres: ok(l), emprunts: ok(actifs).concat(ok(histo)) };
+    },
+    async ajouterLivre(d) { return ok(await sb.from('livres').insert(d).select().single()); },
+    async modifierLivre(id, d) {
+      const r = ok(await sb.from('livres').update(d).eq('id', id).select('id'));
+      if (!r.length) throw new Error('Ce livre ne peut pas être modifié.');
+    },
+    async supprimerLivre(id) {
+      const r = ok(await sb.from('livres').delete().eq('id', id).select('id'));
+      if (!r.length) throw new Error('Ce livre ne peut pas être supprimé (il est peut-être prêté).');
+    },
+    async rpc(nom, args) { return ok(await sb.rpc(nom, args || {})); },
+    async televerserCouverture(blob, uid) {
+      const chemin = `${uid}/${Date.now()}.jpg`;
+      ok(await sb.storage.from('couvertures').upload(chemin, blob, { contentType: 'image/jpeg', upsert: false }));
+      return sb.storage.from('couvertures').getPublicUrl(chemin).data.publicUrl;
+    }
+  };
+}
+
+// ============================================================================
+//  OUTILS
+// ============================================================================
+const STYLES = { roman: 'Roman', bd: 'BD', documentaire: 'Documentaire' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const coll = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+const fmtDate = d => new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(d));
+const fmtCourt = d => new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d));
+const jours = d => Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 864e5));
+const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+const fmtNum = n => n == null ? '' : (Number.isInteger(+n) ? String(+n) : String(+n).replace('.', ','));
+const teinte = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+
+function toast(msg, erreur) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'visible' + (erreur ? ' erreur' : '');
+  clearTimeout(toast.minuterie);
+  toast.minuterie = setTimeout(() => t.className = '', erreur ? 5500 : 3200);
+}
+
+// ============================================================================
+//  ÉTAT
+// ============================================================================
+const S = {
+  api: null, session: null, moi: null,
+  profils: [], livres: [], emprunts: [],
+  parId: {}, livreParId: {}, pret: {}, parLivre: {},
+  vue: 'catalogue',
+  filtre: { q: '', style: 'tous', proprio: 'tous', dispo: 'tous', tri: 'serie' },
+  filtreMien: '',
+  forms: {}, adminUsers: null, derniereCharge: 0, emailEnCours: ''
+};
+const VUES = ['catalogue', 'ma-bibliotheque', 'demandes', 'mes-emprunts', 'admin'];
+
+function indexer() {
+  S.parId = Object.fromEntries(S.profils.map(p => [p.id, p]));
+  S.livreParId = Object.fromEntries(S.livres.map(l => [l.id, l]));
+  S.pret = {}; S.parLivre = {};
+  for (const e of S.emprunts) {
+    (S.parLivre[e.livre_id] ||= []).push(e);
+    if (e.statut === 'en_cours') S.pret[e.livre_id] = e;
+  }
+  for (const k in S.parLivre) S.parLivre[k].sort((a, b) => new Date(b.demande_le) - new Date(a.demande_le));
+}
+const nom = id => id === S.moi?.id ? 'toi' : (S.parId[id]?.prenom || 'un membre');
+const Nom = id => id === S.moi?.id ? 'Toi' : (S.parId[id]?.prenom || 'Un membre');
+const membresActifs = () => S.profils.filter(p => p.statut === 'actif' && p.prenom).sort((a, b) => coll.compare(a.prenom, b.prenom));
+const estMien = l => l.proprietaire_id === S.moi.id;
+const demandesRecues = () => S.emprunts.filter(e => e.statut === 'demande' && S.livreParId[e.livre_id] && estMien(S.livreParId[e.livre_id]));
+
+async function recharger(silencieux) {
+  try {
+    const d = await S.api.chargerTout();
+    S.profils = d.profils; S.livres = d.livres; S.emprunts = d.emprunts;
+    indexer(); S.derniereCharge = Date.now();
+  } catch (e) { if (!silencieux) toast(e.message, true); }
+}
+
+// ============================================================================
+//  ÉCRANS D'ACCUEIL ET DE CONNEXION
+// ============================================================================
+function ecranBoite(contenu) {
+  $('#app').innerHTML = `<div class="accueil"><div class="boite">
+    <div class="gros">📚</div>
+    <h1>La bibliothèque de Sophia<em>(et ses amies)</em></h1>${contenu}</div></div>`;
+}
+
+function ecranConfiguration() {
+  ecranBoite(`<p>Le site n'est pas encore relié à sa base de données.</p>
+    <p style="font-size:14px">Ouvre <code>index.html</code> et remplace <code>SUPABASE_URL</code> et
+    <code>SUPABASE_CLE_PUBLIQUE</code> au début du fichier (voir le guide d'installation).</p>`);
+}
+
+function ecranConnexion(message) {
+  ecranBoite(`<p>Une petite bibliothèque partagée entre amies : on prête, on emprunte, on se rapporte les livres!</p>
+    ${message ? `<p class="alerte">${esc(message)}</p>` : ''}
+    <form id="f-courriel">
+      <label>Ton adresse courriel
+        <input type="email" name="email" required autocomplete="email" placeholder="prenom@exemple.com" value="${esc(S.emailEnCours)}"></label>
+      <button class="btn principal" type="submit">Recevoir mon code de connexion</button>
+      <p style="font-size:13px;margin:0;text-align:center">Pas de mot de passe à retenir : on t'envoie un code par courriel.
+      Première visite? C'est la même chose, ton inscription sera ensuite approuvée.</p>
+    </form>`);
+  $('#f-courriel').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button'); btn.disabled = true; btn.innerHTML = '<span class="charge"></span> Envoi…';
+    const email = e.target.email.value.trim().toLowerCase();
+    try { await S.api.envoyerCode(email); S.emailEnCours = email; ecranCode(); }
+    catch (err) { toast(err.message, true); btn.disabled = false; btn.textContent = 'Recevoir mon code de connexion'; }
+  });
+}
+
+function ecranCode() {
+  ecranBoite(`<p>Un courriel vient d'être envoyé à <b>${esc(S.emailEnCours)}</b>.</p>
+    <p style="font-size:14px">Clique sur le lien qu'il contient, <b>ou</b> entre le code ici :</p>
+    <form id="f-code">
+      <input class="code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required placeholder="••••••">
+      <button class="btn principal" type="submit">Me connecter</button>
+      <button class="btn lien" type="button" id="b-autre">Changer d'adresse ou renvoyer un code</button>
+      <p style="font-size:13px;margin:0;text-align:center">Rien reçu? Regarde dans tes courriels indésirables.</p>
+    </form>`);
+  $('#b-autre').onclick = () => ecranConnexion();
+  $('#f-code').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector('.principal'); btn.disabled = true;
+    try { const r = await S.api.verifierCode(S.emailEnCours, e.target.code.value.trim()); S.session = r.session; await demarrer(); }
+    catch (err) { toast(err.message, true); btn.disabled = false; }
+  });
+}
+
+function ecranPrenom() {
+  ecranBoite(`<p>Bienvenue! Comment veux-tu qu'on t'appelle dans la bibliothèque?</p>
+    <form id="f-prenom"><label>Ton prénom <input type="text" name="prenom" required maxlength="40" autocomplete="given-name"></label>
+    <button class="btn principal" type="submit">C'est parti!</button></form>`);
+  $('#f-prenom').addEventListener('submit', async e => {
+    e.preventDefault();
+    try { await S.api.definirPrenom(e.target.prenom.value.trim()); await demarrer(); }
+    catch (err) { toast(err.message, true); }
+  });
+}
+
+function ecranAttente() {
+  ecranBoite(`<p>Merci ${esc(S.moi.prenom)}! 🙌</p>
+    <p>Ton inscription est bien reçue. Elle doit maintenant être approuvée par l'administrateur.
+    Tu recevras un courriel dès que ton compte sera activé.</p>
+    <div class="rangee" style="justify-content:center;margin-top:18px">
+      <button class="btn" id="b-verif">Vérifier à nouveau</button>
+      <button class="btn lien" id="b-sortir">Me déconnecter</button></div>`);
+  $('#b-verif').onclick = () => demarrer();
+  $('#b-sortir').onclick = () => deconnexion();
+}
+
+function ecranSuspendu() {
+  ecranBoite(`<p>Ton accès à la bibliothèque est présentement suspendu. Parles-en à l'administrateur.</p>
+    <button class="btn" id="b-sortir">Me déconnecter</button>`);
+  $('#b-sortir').onclick = () => deconnexion();
+}
+
+async function deconnexion() {
+  await S.api.deconnexion();
+  S.session = null; S.moi = null; S.adminUsers = null;
+  ecranConnexion();
+}
+
+function demarrer() {
+  // Évite deux démarrages simultanés (connexion + événement d'authentification)
+  if (!demarrer.enCours) demarrer.enCours = demarrerVraiment().finally(() => { demarrer.enCours = null; });
+  return demarrer.enCours;
+}
+
+async function demarrerVraiment() {
+  try { S.session = await S.api.session(); } catch (e) { S.session = null; }
+  if (!S.session) return ecranConnexion();
+  let profil;
+  try { profil = await S.api.monProfil(S.session.user.id); }
+  catch (e) { return ecranBoite(`<p class="alerte">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Réessayer</button>`); }
+  if (!profil) return ecranBoite(`<p class="alerte">Ton profil est introuvable. La base de données est-elle bien installée?</p>`);
+  S.moi = profil;
+  if (!profil.prenom) return ecranPrenom();
+  if (profil.statut === 'en_attente') return ecranAttente();
+  if (profil.statut === 'suspendu') return ecranSuspendu();
+  if (/access_token|error=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#catalogue');
+  await recharger();
+  coquille();
+  lireRoute();
+}
+
+// ============================================================================
+//  STRUCTURE PRINCIPALE
+// ============================================================================
+function coquille() {
+  const initiale = (S.moi.prenom || '?').trim().charAt(0).toUpperCase();
+  $('#app').innerHTML = `
+  <header class="haut">
+    <div class="haut-int">
+      <a class="logo" href="#catalogue"><h1>La bibliothèque de Sophia</h1><em>(et ses amies)</em></a>
+      <details class="moi"><summary><span class="avatar">${esc(initiale)}</span><span class="nom-moi">${esc(S.moi.prenom)}</span></summary>
+        <div class="menu">
+          <button data-action="changer-prenom">✏️ Changer mon prénom</button>
+          <button data-action="deconnexion">🚪 Me déconnecter</button>
+        </div></details>
+    </div>
+    <nav class="onglets" id="onglets"></nav>
+  </header>
+  <main id="vue"></main>
+  <footer>Une bibliothèque entre amies · les livres voyagent, puis reviennent 📖</footer>`;
+}
+
+function renderOnglets() {
+  const nbDem = demandesRecues().length;
+  const nbEmp = S.emprunts.filter(e => e.emprunteur_id === S.moi.id && e.statut === 'en_cours').length;
+  const o = [
+    ['catalogue', '📚 Tous les livres'],
+    ['ma-bibliotheque', '🏠 Ma bibliothèque'],
+    ['demandes', '📬 <span class="long">Demandes reçues</span><span class="court">Demandes</span>' + (nbDem ? ` <span class="compteur">${nbDem}</span>` : '')],
+    ['mes-emprunts', '🎒 Mes emprunts' + (nbEmp ? ` <span class="compteur" style="background:var(--ambre)">${nbEmp}</span>` : '')]
+  ];
+  if (S.moi.est_admin) o.push(['admin', '⚙️ Administration']);
+  $('#onglets').innerHTML = o.map(([k, t]) => `<a href="#${k}" class="${S.vue === k ? 'actif' : ''}">${t}</a>`).join('');
+  $('#onglets .actif')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+
+function lireRoute() {
+  if (!S.moi || S.moi.statut !== 'actif' || !$('#vue')) return;
+  const h = location.hash.replace('#', '');
+  if (/access_token|error/.test(h)) return;
+  fermerFenetre();
+  S.vue = VUES.includes(h) ? h : 'catalogue';
+  if (S.vue === 'admin' && !S.moi.est_admin) S.vue = 'catalogue';
+  renderVue();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', lireRoute);
+
+function renderVue() {
+  renderOnglets();
+  const v = $('#vue');
+  if (S.vue === 'catalogue') v.innerHTML = vueCatalogue();
+  if (S.vue === 'ma-bibliotheque') v.innerHTML = vueMaBibliotheque();
+  if (S.vue === 'demandes') v.innerHTML = vueDemandes();
+  if (S.vue === 'mes-emprunts') v.innerHTML = vueMesEmprunts();
+  if (S.vue === 'admin') { v.innerHTML = vueAdmin(); chargerAdmin(); }
+  if (S.vue === 'catalogue') renderGrille();
+  if (S.vue === 'ma-bibliotheque') { renderCouv('ajout'); renderMesLivres(); }
+}
+
+// Après une action : on recharge et on redessine sans perdre le formulaire en cours
+async function apresAction() {
+  await recharger();
+  renderOnglets();
+  if (S.vue === 'catalogue') renderGrille();
+  else if (S.vue === 'ma-bibliotheque') renderMesLivres();
+  else if (S.vue === 'admin') { $('#vue').innerHTML = vueAdmin(); chargerAdmin(); }
+  else renderVue();
+}
+
+// ============================================================================
+//  COMPOSANTS
+// ============================================================================
+function couverture(l, classe = 'couv') {
+  const img = l.couverture_url
+    ? `<img src="${esc(l.couverture_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+  return `<div class="${classe}"><div class="couv-vide" style="--t:${teinte(l.titre + l.auteur)}"><span>${esc(l.titre)}</span><small>${esc(l.auteur)}</small></div>${img}</div>`;
+}
+
+function pastille(l) {
+  const p = S.pret[l.id];
+  if (!p) return `<span class="pastille dispo">Disponible</span>`;
+  const j = jours(p.accepte_le);
+  const ou = p.emprunteur_id === S.moi.id ? 'Chez toi' : `Chez ${esc(Nom(p.emprunteur_id))}`;
+  return `<span class="pastille ${j >= CONFIG.DELAI_RAPPEL_JOURS ? 'retard' : 'pretee'}">${ou} · ${pluriel(j, 'jour')}</span>`;
+}
+
+function serieTxt(l) {
+  return l.serie ? `${esc(l.serie)}${l.numero_serie != null ? ' #' + fmtNum(l.numero_serie) : ''}` : '';
+}
+
+function carteLivre(l) {
+  return `<article class="carte" data-action="ouvrir" data-id="${l.id}" tabindex="0" aria-label="${esc(l.titre)}">
+    <div class="couv">${couverture(l, 'couv-int').replace('class="couv-int"', 'style="position:absolute;inset:0"')}${pastille(l)}</div>
+    <div class="infos"><h3>${esc(l.titre)}</h3>
+      ${l.auteur ? `<p>${esc(l.auteur)}</p>` : ''}
+      ${l.serie ? `<p class="serie">${serieTxt(l)}</p>` : ''}
+      <p class="proprio">${estMien(l) ? 'À toi' : `À <button data-action="filtre-proprio" data-id="${l.proprietaire_id}">${esc(Nom(l.proprietaire_id))}</button>`} · ${STYLES[l.style]}</p>
+    </div></article>`;
+}
+
+function trier(liste, tri) {
+  const cle = l => l.serie || l.titre;
+  const parSerie = (a, b) => coll.compare(cle(a), cle(b)) || ((+a.numero_serie || 0) - (+b.numero_serie || 0)) || coll.compare(a.titre, b.titre);
+  const f = {
+    serie: parSerie,
+    titre: (a, b) => coll.compare(a.titre, b.titre),
+    auteur: (a, b) => coll.compare(a.auteur || '~', b.auteur || '~') || parSerie(a, b),
+    recent: (a, b) => new Date(b.cree_le) - new Date(a.cree_le)
+  }[tri] || parSerie;
+  return liste.slice().sort(f);
+}
+
+function correspond(l, q) {
+  if (!q) return true;
+  const t = norm([l.titre, l.auteur, l.serie, Nom(l.proprietaire_id), STYLES[l.style]].join(' '));
+  return norm(q).trim().split(/\s+/).every(m => t.includes(m));
+}
+
+// ============================================================================
+//  VUE : CATALOGUE
+// ============================================================================
+function vueCatalogue() {
+  const f = S.filtre;
+  const puce = (val, txt, champ) => `<button class="puce ${f[champ] === val ? 'on' : ''}" data-action="filtre" data-champ="${champ}" data-val="${val}">${txt}</button>`;
+  const membres = membresActifs();
+  return `
+  <div class="intro"><div><h2>Tous les livres</h2><p>Cherche un livre, regarde qui l'a et s'il est disponible.</p></div></div>
+  <div class="outils">
+    <div class="recherche"><input type="search" id="q" placeholder="Titre, auteur, série ou prénom…" value="${esc(f.q)}" aria-label="Rechercher"></div>
+    <div class="filtres">
+      ${puce('tous', 'Tous les styles', 'style')}${puce('roman', 'Romans', 'style')}${puce('bd', 'BD', 'style')}${puce('documentaire', 'Documentaires', 'style')}
+      <span class="sep"></span>
+      ${puce('dispo', '✅ Disponibles', 'dispo')}${puce('prete', '📤 Empruntés', 'dispo')}
+    </div>
+    <div class="filtres">
+      <select id="f-proprio" aria-label="Bibliothèque de">
+        <option value="tous">📚 Les bibliothèques de tout le monde</option>
+        ${membres.map(m => `<option value="${m.id}" ${f.proprio === m.id ? 'selected' : ''}>${m.id === S.moi.id ? '🏠 Ma bibliothèque' : 'La bibliothèque de ' + esc(m.prenom)}</option>`).join('')}
+      </select>
+      <select id="f-tri" aria-label="Trier par">
+        ${[['serie', 'Trier par série et titre'], ['titre', 'Trier par titre'], ['auteur', 'Trier par auteur'], ['recent', 'Ajouts récents d\'abord']]
+          .map(([v, t]) => `<option value="${v}" ${f.tri === v ? 'selected' : ''}>${t}</option>`).join('')}
+      </select>
+    </div>
+  </div>
+  <p class="resume" id="resume"></p>
+  <div id="grille"></div>`;
+}
+
+function renderGrille() {
+  const f = S.filtre;
+  let r = S.livres.filter(l =>
+    (f.style === 'tous' || l.style === f.style) &&
+    (f.proprio === 'tous' || l.proprietaire_id === f.proprio) &&
+    (f.dispo === 'tous' || (f.dispo === 'dispo') === !S.pret[l.id]) &&
+    correspond(l, f.q));
+  r = trier(r, f.tri);
+  const dispo = r.filter(l => !S.pret[l.id]).length;
+  $('#resume').textContent = S.livres.length ? `${pluriel(r.length, 'livre')} · ${dispo} disponible${dispo > 1 ? 's' : ''}` : '';
+  $('#grille').innerHTML = r.length
+    ? `<div class="grille">${r.map(carteLivre).join('')}</div>`
+    : S.livres.length
+      ? `<div class="vide"><b>Aucun livre trouvé</b>Essaie une autre recherche ou enlève un filtre.</div>`
+      : `<div class="vide"><b>La bibliothèque est encore vide</b>Commence par <a href="#ma-bibliotheque">ajouter tes livres</a>!</div>`;
+}
+
+// ============================================================================
+//  VUE : MA BIBLIOTHÈQUE (ajout rapide + mes livres)
+// ============================================================================
+function formLivre(cle, l) {
+  l = l || {};
+  const st = l.style || 'roman';
+  const auteurs = [...new Set(S.livres.map(x => x.auteur).filter(Boolean))].sort(coll.compare);
+  const series = [...new Set(S.livres.map(x => x.serie).filter(Boolean))].sort(coll.compare);
+  return `<form class="form-livre" data-form="${cle}" autocomplete="off">
+    <label>Titre * <input type="text" name="titre" required maxlength="200" value="${esc(l.titre)}"></label>
+    <label>Auteur <input type="text" name="auteur" maxlength="120" list="dl-auteurs-${cle}" value="${esc(l.auteur)}"></label>
+    <div class="rang">
+      <label>Série <small style="font-weight:400">(facultatif)</small> <input type="text" name="serie" maxlength="120" list="dl-series-${cle}" value="${esc(l.serie)}"></label>
+      <label>N° <input type="number" name="numero_serie" min="0" step="any" inputmode="decimal" value="${esc(l.numero_serie ?? '')}"></label>
+    </div>
+    <fieldset class="styles"><legend>Style *</legend>
+      ${Object.entries(STYLES).map(([k, t]) => `<label><input type="radio" name="style" value="${k}" ${st === k ? 'checked' : ''}><span>${t}</span></label>`).join('')}
+    </fieldset>
+    <label>Note <small style="font-weight:400">(facultatif)</small> <input type="text" name="notes" maxlength="300" placeholder="Ex. : édition illustrée, couverture abîmée…" value="${esc(l.notes)}"></label>
+    <div class="zone-couv" id="couv-${cle}"></div>
+    <div class="rangee">
+      <button class="btn principal" type="submit">${cle === 'ajout' ? '➕ Ajouter à ma bibliothèque' : '💾 Enregistrer'}</button>
+      ${cle === 'ajout' ? '<button class="btn lien" type="button" data-action="vider-form">Vider le formulaire</button>' : ''}
+    </div>
+    <datalist id="dl-auteurs-${cle}">${auteurs.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+    <datalist id="dl-series-${cle}">${series.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+  </form>`;
+}
+
+function nouvelEtatForm(url) { return { choix: url || null, manuel: !!url, candidats: [], etat: 'vide', cleRecherche: '', urlOuvert: false }; }
+
+function vueMaBibliotheque() {
+  S.forms.ajout = S.forms.ajout || nouvelEtatForm();
+  const n = S.livres.filter(estMien).length;
+  return `
+  <div class="intro"><div><h2>Ma bibliothèque</h2><p id="compte-mien">${n ? `Tu partages ${pluriel(n, 'livre')}.` : 'Ajoute les livres que tu veux bien prêter.'}</p></div></div>
+  <div class="disposition">
+    <section class="panneau"><h3>Ajouter un livre</h3>${formLivre('ajout')}</section>
+    <section>
+      <div class="outils" style="margin-bottom:14px"><div class="recherche"><input type="search" id="q-mien" placeholder="Chercher dans mes livres…" value="${esc(S.filtreMien)}"></div></div>
+      <div id="mes-livres"></div>
+    </section>
+  </div>`;
+}
+
+function renderMesLivres() {
+  const el = $('#mes-livres'); if (!el) return;
+  const mien = trier(S.livres.filter(l => estMien(l) && correspond(l, S.filtreMien)), 'serie');
+  const n = S.livres.filter(estMien).length, c = $('#compte-mien');
+  if (c) c.textContent = n ? `Tu partages ${pluriel(n, 'livre')}.` : 'Ajoute les livres que tu veux bien prêter.';
+  el.innerHTML = mien.length ? `<div class="grille">${mien.map(carteLivre).join('')}</div>`
+    : `<div class="vide"><b>${S.filtreMien ? 'Aucun résultat' : 'Aucun livre pour l\'instant'}</b>${S.filtreMien ? '' : 'Remplis le formulaire pour ajouter ton premier livre.'}</div>`;
+}
+
+// ---------- Zone de couverture ----------
+function renderCouv(cle) {
+  const F = S.forms[cle], el = $('#couv-' + cle); if (!F || !el) return;
+  const form = el.closest('form');
+  const titre = form?.titre.value.trim() || 'Titre', auteur = form?.auteur.value.trim() || '';
+  const apercu = couverture({ titre, auteur, couverture_url: F.choix }, 'couv');
+  let etat = '';
+  if (F.etat === 'cours') etat = '<p><span class="charge"></span> Recherche de la couverture…</p>';
+  else if (F.etat === 'televersement') etat = '<p><span class="charge"></span> Téléversement de la photo…</p>';
+  else if (F.etat === 'fini' && !F.candidats.length) etat = '<p>Aucune couverture trouvée. Tu peux prendre une photo du livre!</p>';
+  else if (F.candidats.length) etat = `<p>${F.candidats.length > 1 ? 'Clique sur la bonne couverture :' : 'Couverture trouvée :'}</p>`;
+  else etat = '<p>La couverture sera cherchée automatiquement après le titre et l\'auteur.</p>';
+  el.innerHTML = `
+    <div class="entete">
+      <div class="apercu">${apercu}</div>
+      <div class="choix"><b style="font-size:14px">Couverture</b>${etat}
+        <div class="btns">
+          <button type="button" class="btn petit" data-action="chercher-couv" data-form="${cle}">🔎 Chercher</button>
+          <label class="btn petit" style="font-weight:600;color:var(--encre)">📷 Ma photo<input type="file" accept="image/*" class="sr" data-televerser="${cle}"></label>
+          <button type="button" class="btn petit" data-action="url-couv" data-form="${cle}">🔗 Adresse</button>
+          ${F.choix ? `<button type="button" class="btn petit lien" data-action="sans-couv" data-form="${cle}">Aucune</button>` : ''}
+        </div>
+        ${F.urlOuvert ? `<div class="rangee"><input type="url" id="url-${cle}" placeholder="https://…/image.jpg" style="flex:1"><button type="button" class="btn petit" data-action="url-ok" data-form="${cle}">OK</button></div>` : ''}
+      </div>
+    </div>
+    ${F.candidats.length ? `<div class="candidats">${F.candidats.map(c =>
+      `<button type="button" class="${c.url === F.choix ? 'choisi' : ''}" data-action="choisir-couv" data-form="${cle}" data-url="${esc(c.url)}" title="${esc(c.source)}"><img src="${esc(c.mini || c.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></button>`).join('')}</div>` : ''}`;
+}
+
+async function chercherCouvertures(titre, auteur) {
+  const enc = encodeURIComponent;
+  const delai = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('délai')), ms))]);
+  const google = async (avecAuteur) => {
+    const q = `intitle:${titre}` + (avecAuteur && auteur ? ` inauthor:${auteur}` : '');
+    const d = await (await delai(fetch(`https://www.googleapis.com/books/v1/volumes?q=${enc(q)}&maxResults=12&printType=books`), 8000)).json();
+    return (d.items || []).map(i => i.volumeInfo?.imageLinks).filter(Boolean).map(im => {
+      const u = (im.thumbnail || im.smallThumbnail).replace(/^http:/, 'https:').replace('&edge=curl', '');
+      return { url: u, mini: u, source: 'Google Livres' };
+    });
+  };
+  const openLib = async (avecAuteur) => {
+    const p = `title=${enc(titre)}` + (avecAuteur && auteur ? `&author=${enc(auteur)}` : '');
+    const d = await (await delai(fetch(`https://openlibrary.org/search.json?${p}&limit=12&fields=cover_i`), 8000)).json();
+    return (d.docs || []).filter(x => x.cover_i).map(x => ({
+      url: `https://covers.openlibrary.org/b/id/${x.cover_i}-L.jpg`, mini: `https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg`, source: 'Open Library'
+    }));
+  };
+  const lancer = async avecAuteur => {
+    const [g, o] = await Promise.allSettled([google(avecAuteur), openLib(avecAuteur)]);
+    const A = g.value || [], B = o.value || [], r = [];
+    for (let i = 0; i < Math.max(A.length, B.length); i++) { if (A[i]) r.push(A[i]); if (B[i]) r.push(B[i]); }
+    return r;
+  };
+  let r = await lancer(true);
+  if (r.length < 2 && auteur) r = r.concat(await lancer(false));
+  const vus = new Set();
+  return r.filter(c => !vus.has(c.url) && vus.add(c.url)).slice(0, 12);
+}
+
+async function lancerRechercheCouv(cle, force) {
+  const F = S.forms[cle], form = $(`form[data-form="${cle}"]`); if (!F || !form) return;
+  const titre = form.titre.value.trim(), auteur = form.auteur.value.trim();
+  if (!titre) { if (force) toast('Écris d\'abord le titre.', true); return; }
+  const k = norm(titre + '|' + auteur);
+  if (!force && (F.manuel || k === F.cleRecherche)) return;
+  F.cleRecherche = k; F.etat = 'cours'; F.candidats = []; renderCouv(cle);
+  try {
+    const c = await chercherCouvertures(titre, auteur);
+    if (F.cleRecherche !== k) return;           // une autre recherche a été lancée entre-temps
+    F.candidats = c; F.etat = 'fini';
+    if (!F.manuel) F.choix = c[0]?.url || null;
+  } catch (e) { F.etat = 'fini'; }
+  renderCouv(cle);
+}
+
+function reduireImage(fichier) {
+  return new Promise((ok, ko) => {
+    const img = new Image(), url = URL.createObjectURL(fichier);
+    img.onload = () => {
+      const max = 900, ratio = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * ratio); c.height = Math.round(img.height * ratio);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? ok(b) : ko(new Error('Image illisible')), 'image/jpeg', 0.82);
+    };
+    img.onerror = () => ko(new Error('Ce fichier n\'est pas une image lisible.'));
+    img.src = url;
+  });
+}
+
+// ---------- Enregistrer ----------
+function lireForm(form, cle) {
+  const fd = new FormData(form), t = k => (fd.get(k) || '').toString().trim();
+  const num = t('numero_serie').replace(',', '.');
+  return {
+    titre: t('titre'), auteur: t('auteur'), serie: t('serie') || null,
+    numero_serie: num === '' ? null : Number(num), style: t('style') || 'roman',
+    notes: t('notes') || null, couverture_url: S.forms[cle]?.choix || null
+  };
+}
+
+async function soumettreForm(form) {
+  const cle = form.dataset.form, d = lireForm(form, cle), btn = form.querySelector('[type=submit]');
+  if (!d.titre) return toast('Le titre est obligatoire.', true);
+  if (d.numero_serie != null && isNaN(d.numero_serie)) return toast('Le numéro dans la série doit être un nombre.', true);
+  btn.disabled = true;
+  try {
+    if (cle === 'ajout') {
+      await S.api.ajouterLivre(d);
+      toast(`« ${d.titre} » est dans ta bibliothèque!`);
+      // Formulaire prêt pour le livre suivant (même auteur, même série, tome suivant)
+      form.titre.value = ''; form.notes.value = '';
+      if (d.serie && d.numero_serie != null) form.numero_serie.value = Math.floor(d.numero_serie) + 1;
+      S.forms.ajout = nouvelEtatForm(); renderCouv('ajout');
+      form.titre.focus();
+      await apresAction();
+    } else {
+      const id = cle.replace('edit-', '');
+      await S.api.modifierLivre(id, d);
+      toast('Modifications enregistrées.');
+      await apresAction();
+      ouvrirLivre(id);
+    }
+  } catch (e) { toast(e.message, true); }
+  btn.disabled = false;
+}
+
+// ============================================================================
+//  FENÊTRE DE DÉTAIL D'UN LIVRE
+// ============================================================================
+function ouvrirFenetre(html) {
+  $('#fenetre-contenu').innerHTML = `<button class="fermer" data-action="fermer" aria-label="Fermer">×</button>${html}`;
+  const d = $('#fenetre'); if (!d.open) d.showModal();
+}
+function fermerFenetre() { const d = $('#fenetre'); if (d.open) d.close(); }
+
+function ouvrirLivre(id) {
+  const l = S.livreParId[id]; if (!l) return fermerFenetre();
+  const mien = estMien(l), p = S.pret[l.id];
+  const histo = (S.parLivre[l.id] || []);
+  const maDemande = histo.find(e => e.emprunteur_id === S.moi.id && e.statut === 'demande');
+  const enAttente = histo.filter(e => e.statut === 'demande');
+
+  let etat;
+  if (!p) etat = `<div class="etat dispo">✅ Disponible${mien ? ' : il est chez toi.' : ` chez ${esc(Nom(l.proprietaire_id))}.`}</div>`;
+  else {
+    const j = jours(p.accepte_le), qui = p.emprunteur_id === S.moi.id ? 'toi' : esc(Nom(p.emprunteur_id));
+    etat = `<div class="etat ${j >= CONFIG.DELAI_RAPPEL_JOURS ? 'retard' : 'pretee'}">📤 Emprunté par <b>${qui}</b> depuis le ${fmtDate(p.accepte_le)} (${pluriel(j, 'jour')}).</div>`;
+  }
+
+  let actions = '';
+  if (mien) {
+    if (p) actions += `<div class="bloc"><h4>Le livre est revenu?</h4>
+      <button class="btn vert" data-action="retourne" data-id="${p.id}" data-livre="${l.id}">✓ ${esc(Nom(p.emprunteur_id))} me l'a rapporté</button></div>`;
+    if (enAttente.length) actions += `<div class="bloc"><h4>Demandes en attente</h4>${enAttente.map(e => `
+      <div class="ligne-item"><div class="txt"><b>${esc(Nom(e.emprunteur_id))}</b><p>le ${fmtCourt(e.demande_le)}</p>
+      ${e.message ? `<div class="citation">${esc(e.message)}</div>` : ''}</div>
+      <div class="btns"><button class="btn petit vert" data-action="accepter" data-id="${e.id}" data-livre="${l.id}" ${p ? 'disabled title="Le livre est déjà prêté"' : ''}>Accepter</button>
+      <button class="btn petit" data-action="refuser" data-id="${e.id}" data-livre="${l.id}">Refuser</button></div></div>`).join('')}</div>`;
+    if (!p) {
+      const autres = membresActifs().filter(m => m.id !== S.moi.id);
+      if (autres.length) actions += `<div class="bloc"><h4>Tu l'as prêté en personne?</h4><div class="rangee">
+        <select id="preter-a"><option value="">Choisir une amie…</option>${autres.map(m => `<option value="${m.id}">${esc(m.prenom)}</option>`).join('')}</select>
+        <button class="btn" data-action="preter" data-livre="${l.id}">Noter le prêt</button></div></div>`;
+    }
+    actions += `<div class="bloc rangee"><button class="btn" data-action="modifier" data-id="${l.id}">✏️ Modifier</button>
+      <button class="btn danger" data-action="supprimer" data-id="${l.id}" ${p ? 'disabled title="Impossible pendant un prêt"' : ''}>🗑 Retirer de ma bibliothèque</button></div>`;
+  } else if (p && p.emprunteur_id === S.moi.id) {
+    actions = `<div class="bloc"><p style="margin:0">Tu as ce livre depuis ${pluriel(jours(p.accepte_le), 'jour')}. Quand tu le rapporteras,
+      c'est ${esc(Nom(l.proprietaire_id))} qui l'indiquera dans la bibliothèque.</p></div>`;
+  } else if (maDemande) {
+    actions = `<div class="bloc"><p style="margin:0 0 10px">📨 Ta demande a été envoyée le ${fmtDate(maDemande.demande_le)}. ${esc(Nom(l.proprietaire_id))} doit l'accepter.</p>
+      <button class="btn" data-action="annuler" data-id="${maDemande.id}" data-livre="${l.id}">Annuler ma demande</button></div>`;
+  } else {
+    actions = `<div class="bloc"><h4>Envie de le lire?</h4>
+      ${p ? `<p style="margin:0 0 10px;font-size:14px;color:var(--encre-2)">Il est présentement prêté : ta demande attendra son retour.</p>` : ''}
+      <textarea id="msg-demande" rows="2" maxlength="500" placeholder="Petit mot pour ${esc(Nom(l.proprietaire_id))} (facultatif)"></textarea>
+      <div style="margin-top:10px"><button class="btn principal" data-action="demander" data-livre="${l.id}">📨 Demander à ${esc(Nom(l.proprietaire_id))}</button></div></div>`;
+  }
+
+  const passes = histo.filter(e => e.statut === 'en_cours' || e.statut === 'retourne');
+  const historique = passes.length ? `<div class="bloc"><h4>Ses voyages</h4><ul class="histo">${passes.map(e =>
+    `<li>📖 ${esc(Nom(e.emprunteur_id))} : ${fmtCourt(e.accepte_le || e.demande_le)} → ${e.retourne_le ? fmtCourt(e.retourne_le) : '<i>en cours</i>'}</li>`).join('')}</ul></div>` : '';
+
+  ouvrirFenetre(`<div class="detail">
+    <div>${couverture(l, 'couv')}</div>
+    <div><h2>${esc(l.titre)}</h2>
+      <p class="meta">${[esc(l.auteur), serieTxt(l), STYLES[l.style]].filter(Boolean).join(' · ')}</p>
+      <p class="meta">Appartient à <b>${mien ? 'toi' : esc(Nom(l.proprietaire_id))}</b> · ajouté le ${fmtCourt(l.cree_le)}</p>
+      ${l.notes ? `<p class="citation">${esc(l.notes)}</p>` : ''}
+      ${etat}${actions}${historique}
+    </div></div>`);
+}
+
+function ouvrirEdition(id) {
+  const l = S.livreParId[id]; if (!l) return;
+  const cle = 'edit-' + id;
+  S.forms[cle] = nouvelEtatForm(l.couverture_url);
+  ouvrirFenetre(`<h2 style="margin-bottom:16px;padding-right:40px">Modifier le livre</h2>${formLivre(cle, l)}`);
+  renderCouv(cle);
+}
+
+// ============================================================================
+//  VUE : DEMANDES REÇUES (mes livres)
+// ============================================================================
+function ligneLivre(l, texte, boutons) {
+  return `<div class="ligne-item"><div class="mini-couv" data-action="ouvrir" data-id="${l.id}">${couverture(l, 'couv-mini').replace('class="couv-mini"', 'style="position:absolute;inset:0"')}</div>
+    <div class="txt">${texte}</div>${boutons ? `<div class="btns">${boutons}</div>` : ''}</div>`;
+}
+
+function vueDemandes() {
+  const dem = demandesRecues().sort((a, b) => new Date(a.demande_le) - new Date(b.demande_le));
+  const prets = S.emprunts.filter(e => e.statut === 'en_cours' && S.livreParId[e.livre_id] && estMien(S.livreParId[e.livre_id]))
+    .sort((a, b) => new Date(a.accepte_le) - new Date(b.accepte_le));
+  const blocDem = dem.length ? dem.map(e => {
+    const l = S.livreParId[e.livre_id], prete = !!S.pret[l.id];
+    return ligneLivre(l, `<b>${esc(Nom(e.emprunteur_id))}</b> aimerait emprunter <b>« ${esc(l.titre)} »</b>
+      <p>Demandé le ${fmtDate(e.demande_le)}${prete ? ` · <span class="alerte">déjà prêté à ${esc(Nom(S.pret[l.id].emprunteur_id))}</span>` : ''}</p>
+      ${e.message ? `<div class="citation">${esc(e.message)}</div>` : ''}`,
+      `<button class="btn petit vert" data-action="accepter" data-id="${e.id}" ${prete ? 'disabled' : ''}>Accepter</button>
+       <button class="btn petit" data-action="refuser" data-id="${e.id}">Refuser</button>`);
+  }).join('') : '<p style="color:var(--encre-2);margin:0">Aucune demande pour l\'instant.</p>';
+  const blocPrets = prets.length ? prets.map(e => {
+    const l = S.livreParId[e.livre_id], j = jours(e.accepte_le);
+    return ligneLivre(l, `<b>« ${esc(l.titre)} »</b> est chez <b>${esc(Nom(e.emprunteur_id))}</b>
+      <p>Depuis le ${fmtDate(e.accepte_le)} · <span class="${j >= CONFIG.DELAI_RAPPEL_JOURS ? 'alerte' : ''}">${pluriel(j, 'jour')}</span></p>`,
+      `<button class="btn petit vert" data-action="retourne" data-id="${e.id}">✓ Rapporté</button>`);
+  }).join('') : '<p style="color:var(--encre-2);margin:0">Tous tes livres sont à la maison. 🏠</p>';
+  return `<div class="intro"><div><h2>Demandes reçues</h2><p>C'est toi qui décides à qui tu prêtes tes livres, et c'est toi qui confirmes leur retour.</p></div></div>
+    <section class="panneau"><h3>📬 Demandes à traiter ${dem.length ? `<span class="compteur">${dem.length}</span>` : ''}</h3>${blocDem}</section>
+    <section class="panneau"><h3>📤 Mes livres prêtés</h3>${blocPrets}</section>`;
+}
+
+// ============================================================================
+//  VUE : MES EMPRUNTS
+// ============================================================================
+function vueMesEmprunts() {
+  const miens = S.emprunts.filter(e => e.emprunteur_id === S.moi.id && S.livreParId[e.livre_id]);
+  const enCours = miens.filter(e => e.statut === 'en_cours').sort((a, b) => new Date(a.accepte_le) - new Date(b.accepte_le));
+  const attente = miens.filter(e => e.statut === 'demande');
+  const passes = miens.filter(e => ['retourne', 'refusee'].includes(e.statut)).slice(0, 30);
+  const b1 = enCours.length ? enCours.map(e => {
+    const l = S.livreParId[e.livre_id], j = jours(e.accepte_le);
+    return ligneLivre(l, `<b>« ${esc(l.titre)} »</b> de ${esc(Nom(l.proprietaire_id))}
+      <p>Emprunté le ${fmtDate(e.accepte_le)} · ${pluriel(j, 'jour')}</p>
+      ${j >= CONFIG.DELAI_RAPPEL_JOURS ? `<p class="alerte">Il serait temps de le rapporter à ${esc(Nom(l.proprietaire_id))} 🙂</p>` : ''}`);
+  }).join('') : '<p style="color:var(--encre-2);margin:0">Tu n\'as aucun livre emprunté. <a href="#catalogue">Trouve ta prochaine lecture!</a></p>';
+  const b2 = attente.length ? attente.map(e => {
+    const l = S.livreParId[e.livre_id];
+    return ligneLivre(l, `<b>« ${esc(l.titre)} »</b> demandé à ${esc(Nom(l.proprietaire_id))}<p>le ${fmtDate(e.demande_le)}${S.pret[l.id] ? ' · présentement prêté à quelqu\'un d\'autre' : ''}</p>`,
+      `<button class="btn petit" data-action="annuler" data-id="${e.id}">Annuler</button>`);
+  }).join('') : '<p style="color:var(--encre-2);margin:0">Aucune demande en attente.</p>';
+  const b3 = passes.length ? `<section class="panneau"><h3>🕰 Mes lectures passées</h3><ul class="histo">${passes.map(e => {
+    const l = S.livreParId[e.livre_id];
+    return `<li>${e.statut === 'retourne' ? '✅' : '✖️'} « ${esc(l.titre)} » de ${esc(Nom(l.proprietaire_id))} ·
+      ${e.statut === 'retourne' ? `rapporté le ${fmtCourt(e.retourne_le)}` : 'demande refusée'}</li>`;
+  }).join('')}</ul></section>` : '';
+  return `<div class="intro"><div><h2>Mes emprunts</h2><p>Les livres des autres qui sont chez toi, et tes demandes.</p></div></div>
+    <section class="panneau"><h3>🎒 Chez moi en ce moment</h3>${b1}</section>
+    <section class="panneau"><h3>📨 Mes demandes en attente</h3>${b2}</section>${b3}`;
+}
+
+// ============================================================================
+//  VUE : ADMINISTRATION
+// ============================================================================
+function vueAdmin() {
+  const prets = S.emprunts.filter(e => e.statut === 'en_cours' && S.livreParId[e.livre_id]).sort((a, b) => new Date(a.accepte_le) - new Date(b.accepte_le));
+  const retard = prets.filter(e => jours(e.accepte_le) >= CONFIG.DELAI_RAPPEL_JOURS).length;
+  const u = S.adminUsers;
+  const attente = u ? u.filter(x => x.statut === 'en_attente').length : 0;
+  const lignes = u ? u.map(x => `<tr>
+      <td><b>${esc(x.prenom || '(sans prénom)')}</b>${x.est_admin ? ' <span title="Administrateur">⭐</span>' : ''}<br><small style="color:var(--encre-2)">${esc(x.courriel)}</small></td>
+      <td><span class="statut ${x.statut}">${{ actif: 'Actif', en_attente: 'En attente', suspendu: 'Suspendu' }[x.statut]}</span></td>
+      <td class="col-opt">${fmtCourt(x.cree_le)}</td>
+      <td class="col-opt">${x.derniere_connexion ? fmtCourt(x.derniere_connexion) : '—'}</td>
+      <td class="col-opt">${x.nb_livres} · ${x.nb_empruntes}</td>
+      <td><div class="rangee">
+        ${x.statut === 'en_attente' ? `<button class="btn petit vert" data-action="admin-statut" data-id="${x.id}" data-val="actif">Approuver</button>
+          <button class="btn petit" data-action="admin-statut" data-id="${x.id}" data-val="suspendu">Refuser</button>` : ''}
+        ${x.statut === 'actif' && x.id !== S.moi.id ? `<button class="btn petit" data-action="admin-statut" data-id="${x.id}" data-val="suspendu">Suspendre</button>` : ''}
+        ${x.statut === 'suspendu' ? `<button class="btn petit" data-action="admin-statut" data-id="${x.id}" data-val="actif">Réactiver</button>` : ''}
+        ${x.statut === 'actif' ? `<button class="btn petit lien" data-action="admin-admin" data-id="${x.id}" data-val="${!x.est_admin}">${x.est_admin ? 'Retirer admin' : 'Rendre admin'}</button>` : ''}
+      </div></td></tr>`).join('') : '';
+  return `<div class="intro"><div><h2>Administration</h2><p>Gère les membres et garde un œil sur les prêts.</p></div>
+      <div class="rangee"><button class="btn" data-action="export-csv">📄 Liste des livres (Excel)</button>
+      <button class="btn" data-action="export-json">💾 Sauvegarde complète</button></div></div>
+    <div class="stats">
+      <div class="stat"><b>${u ? u.filter(x => x.statut === 'actif').length : '…'}</b><span>membres actifs</span></div>
+      <div class="stat"><b>${u ? attente : '…'}</b><span>inscriptions en attente</span></div>
+      <div class="stat"><b>${S.livres.length}</b><span>livres partagés</span></div>
+      <div class="stat"><b>${prets.length}</b><span>prêts en cours</span></div>
+      <div class="stat"><b style="color:${retard ? 'var(--rouge)' : 'inherit'}">${retard}</b><span>prêts de ${CONFIG.DELAI_RAPPEL_JOURS} jours et plus</span></div>
+    </div>
+    <section class="panneau"><h3>👥 Membres</h3>
+      ${u ? `<div class="defile"><table class="tableau"><thead><tr><th>Membre</th><th>Statut</th><th class="col-opt">Inscription</th><th class="col-opt">Dern. connexion</th><th class="col-opt">Livres · empruntés</th><th>Actions</th></tr></thead><tbody>${lignes}</tbody></table></div>`
+        : '<p><span class="charge"></span> Chargement…</p>'}
+      <p style="font-size:13px;color:var(--encre-2);margin:14px 0 0">Pour supprimer définitivement un compte et toutes ses données :
+      Supabase › Authentication › Users › ⋯ › Delete user. Une personne suspendue ne voit plus rien et ses livres sont cachés.</p>
+    </section>
+    <section class="panneau"><h3>📤 Tous les prêts en cours</h3>
+      ${prets.length ? prets.map(e => {
+        const l = S.livreParId[e.livre_id], j = jours(e.accepte_le);
+        return ligneLivre(l, `<b>« ${esc(l.titre)} »</b> de ${esc(nom(l.proprietaire_id))} → chez <b>${esc(nom(e.emprunteur_id))}</b>
+          <p>depuis le ${fmtDate(e.accepte_le)} · <span class="${j >= CONFIG.DELAI_RAPPEL_JOURS ? 'alerte' : ''}">${pluriel(j, 'jour')}</span></p>`,
+          `<button class="btn petit" data-action="retourne" data-id="${e.id}">Marquer rapporté</button>`);
+      }).join('') : '<p style="color:var(--encre-2);margin:0">Aucun prêt en cours.</p>'}
+    </section>`;
+}
+
+async function chargerAdmin() {
+  try {
+    S.adminUsers = await S.api.rpc('admin_utilisateurs');
+    if (S.vue === 'admin') $('#vue').innerHTML = vueAdmin();
+  } catch (e) { toast(e.message, true); }
+}
+
+function telecharger(nomFichier, contenu, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([contenu], { type }));
+  a.download = nomFichier; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+function exporterCsv() {
+  const c = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lignes = [['Titre', 'Auteur', 'Série', 'Numéro', 'Style', 'Propriétaire', 'Statut', 'Chez', 'Depuis', 'Ajouté le']];
+  for (const l of trier(S.livres, 'serie')) {
+    const p = S.pret[l.id];
+    lignes.push([l.titre, l.auteur, l.serie, fmtNum(l.numero_serie), STYLES[l.style], S.parId[l.proprietaire_id]?.prenom || '',
+      p ? 'Emprunté' : 'Disponible', p ? (S.parId[p.emprunteur_id]?.prenom || '') : '', p ? fmtCourt(p.accepte_le) : '', fmtCourt(l.cree_le)]);
+  }
+  telecharger(`bibliotheque-livres-${new Date().toISOString().slice(0, 10)}.csv`, '﻿' + lignes.map(r => r.map(c).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+
+function exporterJson() {
+  const d = { exporte_le: new Date().toISOString(), membres: S.adminUsers || S.profils, livres: S.livres, emprunts: S.emprunts };
+  telecharger(`bibliotheque-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(d, null, 2), 'application/json');
+}
+
+// ============================================================================
+//  ACTIONS (clics)
+// ============================================================================
+async function rpcAvecBouton(btn, nom, args, message) {
+  if (btn) btn.disabled = true;
+  try { await S.api.rpc(nom, args); if (message) toast(message); await apresAction(); return true; }
+  catch (e) { toast(e.message, true); if (btn) btn.disabled = false; return false; }
+}
+
+const ACTIONS = {
+  ouvrir: d => ouvrirLivre(d.id),
+  fermer: () => fermerFenetre(),
+  'filtre-proprio': d => { S.filtre.proprio = d.id; if (S.vue !== 'catalogue') location.hash = 'catalogue'; else { renderVue(); } },
+  filtre: d => { S.filtre[d.champ] = (d.champ === 'dispo' && S.filtre.dispo === d.val) ? 'tous' : d.val; renderVue(); },
+  deconnexion: () => deconnexion(),
+  'changer-prenom': async () => {
+    const p = prompt('Ton nouveau prénom :', S.moi.prenom); if (!p || !p.trim()) return;
+    try { await S.api.definirPrenom(p.trim()); S.moi.prenom = p.trim(); coquille(); await recharger(); lireRoute(); toast('Prénom modifié.'); }
+    catch (e) { toast(e.message, true); }
+  },
+  demander: async (d, btn) => {
+    const msg = $('#msg-demande')?.value || null;
+    if (await rpcAvecBouton(btn, 'demander_emprunt', { p_livre: d.livre, p_message: msg }, 'Demande envoyée! 📨')) ouvrirLivre(d.livre);
+  },
+  annuler: async (d, btn) => {
+    if (await rpcAvecBouton(btn, 'annuler_demande', { p_emprunt: d.id }, 'Demande annulée.') && d.livre) ouvrirLivre(d.livre);
+  },
+  accepter: async (d, btn) => {
+    if (await rpcAvecBouton(btn, 'accepter_demande', { p_emprunt: d.id }, 'Prêt accepté! Un courriel a été envoyé.') && d.livre) ouvrirLivre(d.livre);
+  },
+  refuser: async (d, btn) => {
+    if (!confirm('Refuser cette demande?')) return;
+    if (await rpcAvecBouton(btn, 'refuser_demande', { p_emprunt: d.id }, 'Demande refusée.') && d.livre) ouvrirLivre(d.livre);
+  },
+  retourne: async (d, btn) => {
+    const ok = await rpcAvecBouton(btn, 'marquer_retourne', { p_emprunt: d.id }, 'Bon retour à la maison! 🏠');
+    if (ok && d.livre) ouvrirLivre(d.livre);
+  },
+  preter: async (d, btn) => {
+    const qui = $('#preter-a')?.value; if (!qui) return toast('Choisis à qui tu l\'as prêté.', true);
+    if (await rpcAvecBouton(btn, 'preter_directement', { p_livre: d.livre, p_emprunteur: qui }, 'Prêt noté!')) ouvrirLivre(d.livre);
+  },
+  modifier: d => ouvrirEdition(d.id),
+  supprimer: async (d, btn) => {
+    const l = S.livreParId[d.id];
+    if (!confirm(`Retirer « ${l.titre} » de ta bibliothèque? Son historique de prêts sera aussi effacé.`)) return;
+    btn.disabled = true;
+    try { await S.api.supprimerLivre(d.id); fermerFenetre(); toast('Livre retiré.'); await apresAction(); }
+    catch (e) { toast(e.message, true); btn.disabled = false; }
+  },
+  'chercher-couv': d => { S.forms[d.form].manuel = false; lancerRechercheCouv(d.form, true); },
+  'choisir-couv': d => { const F = S.forms[d.form]; F.choix = d.url; F.manuel = true; renderCouv(d.form); },
+  'sans-couv': d => { const F = S.forms[d.form]; F.choix = null; F.manuel = true; renderCouv(d.form); },
+  'url-couv': d => { const F = S.forms[d.form]; F.urlOuvert = !F.urlOuvert; renderCouv(d.form); $('#url-' + d.form)?.focus(); },
+  'url-ok': d => {
+    const v = $('#url-' + d.form)?.value.trim();
+    if (!/^https?:\/\//i.test(v || '')) return toast('L\'adresse doit commencer par https://', true);
+    const F = S.forms[d.form]; F.choix = v; F.manuel = true; F.urlOuvert = false; renderCouv(d.form);
+  },
+  'vider-form': () => {
+    const f = $('form[data-form="ajout"]'); f.reset();
+    ['titre', 'auteur', 'serie', 'numero_serie', 'notes'].forEach(k => f[k].value = '');
+    S.forms.ajout = nouvelEtatForm(); renderCouv('ajout'); f.titre.focus();
+  },
+  'admin-statut': async (d, btn) => {
+    if (d.val === 'suspendu' && !confirm('Suspendre ce compte? La personne ne pourra plus accéder à la bibliothèque.')) return;
+    if (await rpcAvecBouton(btn, 'admin_changer_statut', { p_user: d.id, p_statut: d.val }, d.val === 'actif' ? 'Compte activé. 🎉' : 'Compte suspendu.')) chargerAdmin();
+  },
+  'admin-admin': async (d, btn) => {
+    if (await rpcAvecBouton(btn, 'admin_changer_admin', { p_user: d.id, p_admin: d.val === 'true' }, 'Rôle modifié.')) chargerAdmin();
+  },
+  'export-csv': () => exporterCsv(),
+  'export-json': () => exporterJson()
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) {
+    const menu = document.querySelector('details.moi[open]');
+    if (menu && !e.target.closest('details.moi')) menu.open = false;
+    return;
+  }
+  e.preventDefault();
+  if (el.closest('details.moi')) el.closest('details.moi').open = false;
+  const f = ACTIONS[el.dataset.action];
+  if (f) f(el.dataset, el);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches?.('.carte')) ouvrirLivre(e.target.dataset.id);
+});
+$('#fenetre').addEventListener('click', e => { if (e.target.id === 'fenetre') fermerFenetre(); });
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { S.filtre.q = e.target.value; renderGrille(); }
+  if (e.target.id === 'q-mien') { S.filtreMien = e.target.value; renderMesLivres(); }
+  if (e.target.closest?.('.form-livre') && ['titre', 'auteur'].includes(e.target.name)) {
+    const cle = e.target.closest('form').dataset.form;
+    clearTimeout(S.forms[cle]?.minuterie);
+    if (S.forms[cle]) S.forms[cle].minuterie = setTimeout(() => lancerRechercheCouv(cle), 900);
+  }
+});
+document.addEventListener('change', async e => {
+  if (e.target.id === 'f-proprio') { S.filtre.proprio = e.target.value; renderGrille(); }
+  if (e.target.id === 'f-tri') { S.filtre.tri = e.target.value; renderGrille(); }
+  if (e.target.closest?.('.form-livre') && ['titre', 'auteur'].includes(e.target.name)) {
+    const cle = e.target.closest('form').dataset.form;
+    clearTimeout(S.forms[cle]?.minuterie); lancerRechercheCouv(cle);
+  }
+  if (e.target.dataset?.televerser) {
+    const cle = e.target.dataset.televerser, F = S.forms[cle], fichier = e.target.files[0];
+    if (!fichier) return;
+    F.etat = 'televersement'; renderCouv(cle);
+    try {
+      const blob = await reduireImage(fichier);
+      F.choix = await S.api.televerserCouverture(blob, S.moi.id); F.manuel = true;
+    } catch (err) { toast(err.message, true); }
+    F.etat = F.candidats.length ? 'fini' : 'vide'; renderCouv(cle);
+  }
+});
+document.addEventListener('submit', e => {
+  if (e.target.matches('.form-livre')) { e.preventDefault(); soumettreForm(e.target); }
+});
+// Rafraîchir quand on revient sur l'onglet du navigateur
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible' && S.moi?.statut === 'actif' && Date.now() - S.derniereCharge > 30000 && $('#vue')) {
+    await recharger(true); renderOnglets();
+    if (S.vue === 'catalogue') renderGrille(); else if (S.vue === 'ma-bibliotheque') renderMesLivres();
+    else if (!$('#fenetre').open) renderVue();
+  }
+});
+
+// ============================================================================
+//  DÉMARRAGE
+// ============================================================================
+(async function init() {
+  if (window.API_FACTICE) S.api = window.API_FACTICE;
+  else if (CONFIG.SUPABASE_URL.includes('VOTRE-PROJET') || CONFIG.SUPABASE_CLE_PUBLIQUE.includes('COLLER')) return ecranConfiguration();
+  else S.api = creerApiSupabase();
+
+  const h = location.hash;
+  if (/error_description=/.test(h)) {
+    const p = new URLSearchParams(h.slice(1));
+    history.replaceState(null, '', location.pathname);
+    return ecranConnexion(/expired/i.test(p.get('error_code') || p.get('error_description') || '')
+      ? 'Ce lien de connexion a expiré. Demande un nouveau code.' : decodeURIComponent(p.get('error_description') || 'Erreur de connexion.'));
+  }
+  S.api.surChangement((evt) => {
+    if (evt === 'SIGNED_IN' && !S.moi) demarrer();
+    if (evt === 'SIGNED_OUT') { S.moi = null; ecranConnexion(); }
+  });
+  await demarrer();
+})();
+</script>
+</body>
+</html>
