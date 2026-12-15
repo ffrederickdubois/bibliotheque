@@ -717,7 +717,7 @@ async function chercherCouvertures(titre, auteur) {
   const delai = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('délai')), ms))]);
   const google = async (avecAuteur) => {
     const q = `intitle:${titre}` + (avecAuteur && auteur ? ` inauthor:${auteur}` : '');
-    const d = await (await delai(fetch(`https://www.googleapis.com/books/v1/volumes?q=${enc(q)}&maxResults=12&printType=books`), 8000)).json();
+    const d = await (await delai(fetch(`https://www.googleapis.com/books/v1/volumes?q=${enc(q)}&maxResults=12&printType=books&key=AIzaSyCmtXWX2BmiCNuZsP1roeW-0D9ovlfJibU`), 8000)).json();
     return (d.items || []).map(i => i.volumeInfo?.imageLinks).filter(Boolean).map(im => {
       const u = (im.thumbnail || im.smallThumbnail).replace(/^http:/, 'https:').replace('&edge=curl', '');
       return { url: u, mini: u, source: 'Google Livres' };
