@@ -14,10 +14,12 @@
   // ==========================================================================
   //  CONFIGURATION : colle ici les deux valeurs de ton projet Supabase
   //  (Supabase > Project Settings > API Keys / Data API)
+  //  et ta clé Google Livres (Google Cloud > API et services > Identifiants)
   // ==========================================================================
   const CONFIG = {
     SUPABASE_URL: 'https://xjkjmxztvdllivnssdxh.supabase.co',
     SUPABASE_CLE_PUBLIQUE: 'sb_publishable_1MBuBW9uFa747qn7Lvbkjw_28mS_YUT',
+    GOOGLE_LIVRES_CLE: 'AIzaSyCmtXWX2BmiCNuZsP1roeW-0D9ovlfJibU',
     DELAI_RAPPEL_JOURS: 60
   };
 </script>
@@ -134,7 +136,7 @@ label > input,label > select,label > textarea{margin-top:5px;font-weight:400;col
 
 /* ---------- Formulaire d'ajout ---------- */
 .form-livre{display:grid;gap:14px}
-.rang{display:grid;grid-template-columns:1fr 110px;gap:12px}
+.rang{display:grid;grid-template-columns:1fr 130px;gap:12px}
 .deux{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .styles{border:0;padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap}
 .styles legend{font-weight:600;font-size:14px;color:var(--encre-2);margin-bottom:6px;padding:0}
@@ -406,13 +408,26 @@ function ecranCode() {
   });
 }
 
+// Le nom affiché est « Prénom I. » : l'initiale du nom de famille distingue deux amies au même prénom.
+const aInitiale = n => /\S\s+\S/.test(String(n || '').trim());
+const nomAffiche = (prenom, nomFamille) => {
+  const p = prenom.trim().replace(/\s+/g, ' '), i = nomFamille.trim().charAt(0).toUpperCase();
+  return i ? `${p} ${i}.` : p;
+};
+
 function ecranPrenom() {
-  ecranBoite(`<p>Bienvenue! Comment veux-tu qu'on t'appelle dans la bibliothèque?</p>
-    <form id="f-prenom"><label>Ton prénom <input type="text" name="prenom" required maxlength="40" autocomplete="given-name"></label>
-    <button class="btn principal" type="submit">C'est parti!</button></form>`);
+  const actuel = (S.moi?.prenom || '').trim();
+  ecranBoite(`<p>${actuel
+      ? `Bonjour ${esc(actuel)}! Pour qu'on ne te confonde pas avec une amie qui a le même prénom, ajoute ton nom de famille. Seule la première lettre sera affichée.`
+      : 'Bienvenue! Comment veux-tu qu\'on t\'appelle dans la bibliothèque?'}</p>
+    <form id="f-prenom">
+      <label>Ton prénom <input type="text" name="prenom" required maxlength="35" autocomplete="given-name" value="${esc(actuel)}"></label>
+      <label>Ton nom de famille <small style="font-weight:400">(seule la première lettre sera affichée, ex. : Emma B.)</small>
+        <input type="text" name="nom" required maxlength="40" autocomplete="family-name"></label>
+      <button class="btn principal" type="submit">C'est parti!</button></form>`);
   $('#f-prenom').addEventListener('submit', async e => {
     e.preventDefault();
-    try { await S.api.definirPrenom(e.target.prenom.value.trim()); await demarrer(); }
+    try { await S.api.definirPrenom(nomAffiche(e.target.prenom.value, e.target.nom.value)); await demarrer(); }
     catch (err) { toast(err.message, true); }
   });
 }
@@ -454,7 +469,7 @@ async function demarrerVraiment() {
   catch (e) { return ecranBoite(`<p class="alerte">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Réessayer</button>`); }
   if (!profil) return ecranBoite(`<p class="alerte">Ton profil est introuvable. La base de données est-elle bien installée?</p>`);
   S.moi = profil;
-  if (!profil.prenom) return ecranPrenom();
+  if (!profil.prenom || (!profil.est_admin && !aInitiale(profil.prenom))) return ecranPrenom();
   if (profil.statut === 'en_attente') return ecranAttente();
   if (profil.statut === 'suspendu') return ecranSuspendu();
   if (/access_token|error=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#catalogue');
@@ -587,7 +602,8 @@ function correspond(l, q) {
 function vueCatalogue() {
   const f = S.filtre;
   const puce = (val, txt, champ) => `<button class="puce ${f[champ] === val ? 'on' : ''}" data-action="filtre" data-champ="${champ}" data-val="${val}">${txt}</button>`;
-  const membres = membresActifs();
+  const avecLivres = new Set(S.livres.map(l => l.proprietaire_id));
+  const membres = membresActifs().filter(m => !m.est_admin || avecLivres.has(m.id));
   return `
   <div class="intro"><div><h2>Tous les livres</h2><p>Cherche un livre, regarde qui l'a et s'il est disponible.</p></div></div>
   <div class="outils">
@@ -639,10 +655,10 @@ function formLivre(cle, l) {
   const series = [...new Set(S.livres.map(x => x.serie).filter(Boolean))].sort(coll.compare);
   return `<form class="form-livre" data-form="${cle}" autocomplete="off">
     <label>Titre * <input type="text" name="titre" required maxlength="200" value="${esc(l.titre)}"></label>
-    <label>Auteur <input type="text" name="auteur" maxlength="120" list="dl-auteurs-${cle}" value="${esc(l.auteur)}"></label>
+    <label>Auteur <small style="font-weight:400">(facultatif)</small> <input type="text" name="auteur" maxlength="120" list="dl-auteurs-${cle}" value="${esc(l.auteur)}"></label>
     <div class="rang">
       <label>Série <small style="font-weight:400">(facultatif)</small> <input type="text" name="serie" maxlength="120" list="dl-series-${cle}" value="${esc(l.serie)}"></label>
-      <label>N° <input type="number" name="numero_serie" min="0" step="any" inputmode="decimal" value="${esc(l.numero_serie ?? '')}"></label>
+      <label>N° <small style="font-weight:400">(facultatif)</small> <input type="number" name="numero_serie" min="0" step="any" inputmode="decimal" value="${esc(l.numero_serie ?? '')}"></label>
     </div>
     <fieldset class="styles"><legend>Style *</legend>
       ${Object.entries(STYLES).map(([k, t]) => `<label><input type="radio" name="style" value="${k}" ${st === k ? 'checked' : ''}><span>${t}</span></label>`).join('')}
@@ -715,9 +731,10 @@ function renderCouv(cle) {
 async function chercherCouvertures(titre, auteur) {
   const enc = encodeURIComponent;
   const delai = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('délai')), ms))]);
+  const cleGoogle = /^AIza/.test(CONFIG.GOOGLE_LIVRES_CLE || '') ? '&key=' + enc(CONFIG.GOOGLE_LIVRES_CLE.trim()) : '';
   const google = async (avecAuteur) => {
     const q = `intitle:${titre}` + (avecAuteur && auteur ? ` inauthor:${auteur}` : '');
-    const d = await (await delai(fetch(`https://www.googleapis.com/books/v1/volumes?q=${enc(q)}&maxResults=12&printType=books&key=AIzaSyCmtXWX2BmiCNuZsP1roeW-0D9ovlfJibU`), 8000)).json();
+    const d = await (await delai(fetch(`https://www.googleapis.com/books/v1/volumes?q=${enc(q)}&maxResults=12&printType=books${cleGoogle}`), 8000)).json();
     return (d.items || []).map(i => i.volumeInfo?.imageLinks).filter(Boolean).map(im => {
       const u = (im.thumbnail || im.smallThumbnail).replace(/^http:/, 'https:').replace('&edge=curl', '');
       return { url: u, mini: u, source: 'Google Livres' };
@@ -1039,7 +1056,8 @@ const ACTIONS = {
   filtre: d => { S.filtre[d.champ] = (d.champ === 'dispo' && S.filtre.dispo === d.val) ? 'tous' : d.val; renderVue(); },
   deconnexion: () => deconnexion(),
   'changer-prenom': async () => {
-    const p = prompt('Ton nouveau prénom :', S.moi.prenom); if (!p || !p.trim()) return;
+    const p = prompt('Ton prénom suivi de l\'initiale de ton nom de famille (ex. : Emma B.) :', S.moi.prenom); if (!p || !p.trim()) return;
+    if (!S.moi.est_admin && !aInitiale(p)) return toast('Ajoute l\'initiale de ton nom de famille après ton prénom (ex. : Emma B.).', true);
     try { await S.api.definirPrenom(p.trim()); S.moi.prenom = p.trim(); coquille(); await recharger(); lireRoute(); toast('Prénom modifié.'); }
     catch (e) { toast(e.message, true); }
   },
